@@ -1,0 +1,31 @@
+{
+  "title": "对照不同阻力与风速下的落点散布",
+  "scenario": "户外抛球训练课",
+  "gravity": 9.81,
+  "dt": 0.01,
+  "parameters": {
+    "speed": ["出手速度", "m/s", 12, 36, 0.5],
+    "angle": ["出手仰角", "°", 15, 75, 1],
+    "height": ["出手高度", "m", 0, 3, 0.1],
+    "wind": ["水平风速", "m/s", -10, 10, 0.5],
+    "drag": ["阻力系数 k", "m⁻¹", 0, 0.024, 0.001]
+  },
+  "presets": [
+    {"label":"基准","speed":26,"angle":40,"height":1.8,"wind":-3,"drag":0.012},
+    {"label":"强逆风","speed":26,"angle":40,"height":1.8,"wind":-9,"drag":0.012},
+    {"label":"顺风","speed":26,"angle":40,"height":1.8,"wind":6,"drag":0.012},
+    {"label":"无阻力","speed":26,"angle":40,"height":1.8,"wind":-3,"drag":0}
+  ],
+  "windOffsets": [-4,0,4],
+  "dragFactors": [0.5,1,1.5],
+  "throws": [
+    {"id":"T01","dv":0,"da":0},
+    {"id":"T02","dv":-0.8,"da":-1},
+    {"id":"T03","dv":0.8,"da":1},
+    {"id":"T04","dv":-0.5,"da":2},
+    {"id":"T05","dv":0.5,"da":-2},
+    {"id":"T06","dv":-0.3,"da":-2.5},
+    {"id":"T07","dv":0.3,"da":2.5}
+  ],
+  "limits": {"vacuumErrorM":0.000001,"halfStepM":0.0001}
+}

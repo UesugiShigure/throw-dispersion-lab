@@ -1,0 +1,1867 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>对照不同阻力与风速下的落点散布 · 运动物理实验室</title>
+    <style>
+      :root {
+  --ink: #182f3c;
+  --muted: #516873;
+  --line: #dce5e5;
+  --green: #006c60;
+  --light: #ecf7f3;
+  --orange: #dd5321;
+  color: var(--ink);
+  background: #f3f6f6;
+  font:
+    14px/1.55 'Segoe UI',
+    'Microsoft YaHei UI',
+    'Microsoft YaHei',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+button,
+input,
+summary,
+label {
+  cursor: pointer;
+}
+button {
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  padding: 0;
+  border: none;
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #308acf;
+  outline-offset: 3px;
+}
+.wrap {
+  max-width: 1264px;
+  padding: 0 32px;
+  margin: auto;
+}
+.top {
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+.top .wrap,
+.row,
+.brand,
+.monitorTitle,
+.legend,
+.legend span,
+.legend label,
+.intro,
+.playback,
+nav,
+.dotKey,
+.dotKey span {
+  display: flex;
+  align-items: center;
+}
+.top .wrap {
+  height: 67px;
+  gap: 54px;
+}
+.brand {
+  font-size: 17px;
+  letter-spacing: 0.4px;
+  font-weight: 700;
+  gap: 11px;
+}
+nav {
+  gap: 32px;
+  color: var(--muted);
+  font-weight: 500;
+}
+nav a:hover,
+.link:hover {
+  color: #005046;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.export {
+  margin-left: auto;
+  border: 1px solid #c5d5d2;
+  border-radius: 9px;
+  padding: 8px 15px;
+  font-size: 13px;
+  color: var(--green);
+}
+.export:hover,
+.iconBtn:hover {
+  background: var(--light);
+}
+.intro,
+.monitorTitle,
+.row,
+.legend {
+  justify-content: space-between;
+}
+.intro {
+  margin: 29px 0 22px;
+  gap: 15px;
+}
+h1 {
+  font-size: clamp(22px, 2.1vw, 31px);
+  line-height: 1.4;
+  letter-spacing: 0.2px;
+}
+h2 {
+  font-size: 17px;
+  line-height: 1.45;
+}
+p {
+  color: var(--muted);
+  margin-top: 5px;
+}
+.presets {
+  border-radius: 12px;
+  padding: 4px;
+  background: #e3eae9;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.presets button {
+  padding: 8px 14px;
+  border-radius: 9px;
+  min-width: 74px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.presets button:hover {
+  background: #ffffff88;
+}
+.presets [aria-pressed='true'] {
+  background: #fff;
+  box-shadow: 0 1px 5px #1437441c;
+  color: var(--green);
+}
+.panel {
+  background: white;
+  box-shadow: 0 3px 9px #1b403909;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  min-width: 0;
+}
+.workspace,
+.compareGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 20px;
+  scroll-margin: 16px;
+}
+.monitor {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.monitorTitle {
+  padding: 17px 23px;
+}
+.legend,
+.dotKey {
+  font-size: 13px;
+  gap: 18px;
+  color: #39515b;
+}
+.legend span,
+.legend label,
+.dotKey span {
+  gap: 6px;
+}
+.legend i {
+  width: 22px;
+  height: 0;
+  border-top: 3px solid var(--green);
+}
+.legend label i {
+  border-top: 2px dashed #5d7488;
+}
+.legend input {
+  margin: 0;
+  accent-color: var(--green);
+  height: 15px;
+  width: 15px;
+}
+.legend label:has(input:not(:checked)) i {
+  opacity: 0.35;
+}
+.field {
+  position: relative;
+  flex: 1;
+  min-height: 310px;
+  background: #e2f5f7;
+}
+canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.playback {
+  gap: 16px;
+  padding: 15px 22px;
+}
+.primary {
+  padding: 9px 14px;
+  border-radius: 9px;
+  color: white;
+  background: var(--green);
+  min-width: 80px;
+}
+.primary:hover {
+  background: #005248;
+}
+input[type='range'] {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 0;
+  background: transparent;
+  height: 24px;
+  margin: 0;
+  width: 100%;
+  display: block;
+  --stops: var(--green) 0 var(--amt, 0%), #dbe6e5 var(--amt, 0%) 100%;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 5px;
+  background: linear-gradient(to right, var(--stops));
+  border-radius: 8px;
+}
+input[type='range']::-moz-range-track {
+  height: 5px;
+  background: linear-gradient(to right, var(--stops));
+  border-radius: 8px;
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5.5px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow:
+    0 0 0 1px #00675a44,
+    0 2px 4px #14374428;
+}
+input[type='range']::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--green);
+}
+#time {
+  flex: 1;
+}
+.clock {
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.clock b {
+  color: var(--ink);
+}
+.iconBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+.stats {
+  border-top: 1px solid var(--line);
+  padding: 16px 0 19px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.stats div {
+  padding: 0 0 0 clamp(16px, 2.1vw, 30px);
+  color: var(--muted);
+  font-size: 13px;
+}
+.stats div + div {
+  border-left: 1px solid var(--line);
+}
+.stats b {
+  font-size: clamp(23px, 2vw, 30px);
+  color: var(--ink);
+  font-weight: 650;
+  line-height: 1.4;
+}
+.stats div:first-child b {
+  color: var(--green);
+}
+.stats span {
+  display: block;
+  margin-bottom: 3px;
+}
+.controls {
+  display: flex;
+  flex-direction: column;
+  padding: 19px 23px 21px;
+}
+.link {
+  font-size: 13px;
+  color: var(--green);
+}
+#sliders {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-evenly;
+  margin: 11px 0;
+}
+.slider {
+  padding: 9px 0;
+}
+.slider label {
+  font-weight: 600;
+}
+.slider output {
+  font-size: 16px;
+  color: var(--green);
+  font-weight: 650;
+}
+.slider small {
+  font-size: 12px;
+  font-weight: 500;
+  margin-left: 5px;
+}
+.slider .row {
+  margin-bottom: 5px;
+}
+.hint {
+  padding: 11px 13px;
+  background: var(--light);
+  color: #365d58;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.75;
+}
+.comparison,
+.verification {
+  padding: 23px 24px 25px;
+  margin-top: 20px;
+  scroll-margin: 16px;
+}
+.sectionTitle {
+  gap: 14px;
+  margin-bottom: 23px;
+}
+.sectionTitle p {
+  font-size: 13px;
+}
+.dot,
+.meanKey {
+  display: inline-block;
+  background: #087d70;
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.orange {
+  background: var(--orange);
+}
+.meanKey {
+  width: 2px;
+  height: 15px;
+  background: var(--ink);
+}
+.compareGrid {
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 28px;
+}
+.chart {
+  min-width: 0;
+}
+.line {
+  display: grid;
+  grid-template-columns: 71px 64px minmax(0, 1fr) 75px 68px;
+  width: 100%;
+  gap: 0;
+  text-align: center;
+  font-size: 14px;
+  align-items: center;
+}
+.chartHeader {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  padding-bottom: 7px;
+}
+#scale,
+.strip {
+  height: 38px;
+  margin: 0 16px;
+  position: relative;
+}
+.strip {
+  height: 50px;
+}
+#scale span {
+  position: absolute;
+  bottom: 1px;
+  transform: translateX(-50%);
+  font-size: 12px;
+}
+#scale:before {
+  content: '水平位置 (m)';
+  font-size: 12px;
+}
+#groups button {
+  border-radius: 7px;
+  font-weight: 500;
+  padding: 4px 0;
+  min-height: 58px;
+}
+#groups button:nth-child(3n + 2):not(:hover):not([aria-pressed='true']) {
+  background: #f7faf9;
+}
+#groups button:nth-child(3n + 1) {
+  border-top: 1px solid var(--line);
+}
+#groups button:nth-child(3n) {
+  margin-bottom: 4px;
+}
+#groups button:hover {
+  background: #f1f6f6;
+}
+#groups button[aria-pressed='true'] {
+  background: #e6f6f1;
+  box-shadow: inset 0 0 0 1.5px #087d70;
+  color: #005c50;
+  font-weight: 700;
+}
+.strip i {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-left: 1px solid #dae5e3;
+}
+.strip .spread {
+  height: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #83b9b2;
+}
+.strip .meanKey {
+  position: absolute;
+  top: 7px;
+  height: 36px;
+}
+.strip .dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 1px white;
+  width: 6px;
+  height: 6px;
+}
+.strip .orange {
+  width: 8px;
+  height: 8px;
+  z-index: 1;
+}
+#note {
+  font-size: 13px;
+  margin-top: 12px;
+  line-height: 1.7;
+}
+.detail {
+  background: #f4f8f7;
+  border-radius: 13px;
+  padding: 18px;
+  align-self: start;
+}
+.detail h3 {
+  font-size: 16px;
+}
+.detail p {
+  font-size: 13px;
+  margin-top: 7px;
+}
+table {
+  margin-top: 13px;
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  text-align: right;
+}
+th,
+td {
+  padding: 7px 0;
+  border-bottom: 1px solid #dce6e3;
+}
+th {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+tbody tr:first-child {
+  color: #ad411a;
+  font-weight: 700;
+}
+.detail .extent {
+  margin: 14px 0 2px;
+  color: var(--ink);
+  font-weight: 600;
+}
+#tests {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+.test {
+  padding: 16px 19px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+}
+.test span {
+  font-size: 12px;
+  color: var(--green);
+  background: var(--light);
+  padding: 2px 10px;
+  border-radius: 6px;
+}
+.test .fail {
+  background: #ffe8dc;
+  color: #a72c08;
+}
+.test p {
+  font-size: 13px;
+  line-height: 1.85;
+}
+details {
+  margin-top: 16px;
+}
+summary {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--green);
+}
+details p {
+  font-size: 13px;
+  line-height: 1.9;
+  margin-top: 10px;
+}
+footer.wrap {
+  font-size: 12px;
+  color: var(--muted);
+  padding-top: 25px;
+  padding-bottom: 30px;
+}
+@media (max-width: 1040px) {
+  .wrap {
+    padding: 0 20px;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 272px;
+    gap: 14px;
+  }
+  .controls {
+    padding: 18px;
+  }
+  .compareGrid {
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 15px;
+  }
+  .line {
+    grid-template-columns: 60px 49px minmax(0, 1fr) 55px 53px;
+    font-size: 12px;
+  }
+  .presets button {
+    min-width: 63px;
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 850px) {
+  .wrap {
+    max-width: 750px;
+  }
+  .top .wrap {
+    gap: 23px;
+  }
+  nav {
+    gap: 18px;
+    font-size: 13px;
+  }
+  .intro {
+    flex-direction: column;
+    align-items: stretch;
+    margin: 20px 0 15px;
+  }
+  .workspace,
+  .compareGrid {
+    grid-template-columns: 100%;
+  }
+  #sliders {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 32px;
+  }
+  .sectionTitle {
+    flex-wrap: wrap;
+  }
+  .detail {
+    padding: 14px 20px;
+  }
+  .field {
+    min-height: 300px;
+  }
+  .controls {
+    padding: 17px 22px;
+  }
+}
+@media (max-width: 640px) {
+  .wrap {
+    padding: 0 12px;
+  }
+  nav {
+    display: none;
+  }
+  .brand {
+    font-size: 15px;
+    gap: 8px;
+  }
+  .brand svg {
+    width: 31px;
+  }
+  .top .wrap {
+    height: 57px;
+    gap: 5px;
+  }
+  .export {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+  .intro {
+    margin: 18px 0 12px;
+    gap: 12px;
+  }
+  h1 {
+    font-size: clamp(17px, 5.25vw, 24px);
+  }
+  h2 {
+    font-size: 16px;
+  }
+  .intro p,
+  .sectionTitle p {
+    font-size: 12px;
+  }
+  .presets {
+    font-size: 13px;
+  }
+  .panel {
+    border-radius: 14px;
+  }
+  .monitorTitle {
+    padding: 13px 14px;
+  }
+  .legend,
+  .dotKey {
+    font-size: 12px;
+    gap: 11px;
+  }
+  .legend i {
+    width: 16px;
+  }
+  .field {
+    min-height: 248px;
+  }
+  .playback {
+    padding: 10px 11px;
+    gap: 8px;
+  }
+  .primary {
+    padding: 9px 10px;
+    min-width: 64px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .clock {
+    font-size: 11px;
+  }
+  .iconBtn {
+    width: 27px;
+  }
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 12px 0;
+    row-gap: 12px;
+  }
+  .stats div:nth-child(3) {
+    border-left: none;
+  }
+  .stats div {
+    font-size: 12px;
+    padding-left: 20px;
+  }
+  .stats span {
+    margin-bottom: 0;
+  }
+  .stats b {
+    font-size: 22px;
+  }
+  .controls {
+    padding: 15px 18px;
+  }
+  #sliders {
+    display: flex;
+    margin: 5px 0 8px;
+  }
+  .slider {
+    padding: 6px 0;
+  }
+  .hint {
+    font-size: 12px;
+  }
+  .comparison,
+  .verification {
+    margin-top: 14px;
+    padding: 15px 12px;
+  }
+  .sectionTitle {
+    margin: 0 3px 12px;
+    gap: 10px;
+  }
+  .line {
+    font-size: 11px;
+    grid-template-columns: 44px 33px minmax(0, 1fr) 45px 41px;
+  }
+  #scale,
+  .strip {
+    margin: 0 11px;
+  }
+  #scale span,
+  #scale:before {
+    font-size: 10px;
+  }
+  .strip .dot {
+    width: 6px;
+    height: 6px;
+  }
+  .strip .orange {
+    width: 8px;
+    height: 8px;
+  }
+  .detail {
+    padding: 13px 14px;
+  }
+  #note {
+    font-size: 12px;
+  }
+  #tests {
+    grid-template-columns: 1fr;
+  }
+  .test {
+    padding: 12px;
+  }
+  .test p {
+    font-size: 12px;
+  }
+}
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <div class="brand">
+          <svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true">
+            <rect width="40" height="40" rx="12" fill="#00695c" />
+            <path d="M7 27Q18 1 32 24" stroke="white" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="27" cy="18.5" r="4.4" fill="#ffac62" stroke="#00695c" stroke-width="1.8" />
+            <path d="M16 28h15" stroke="white" stroke-linecap="round" stroke-width="2.2" /></svg
+          >运动物理实验室
+        </div>
+        <nav><a href="#flight">轨迹回放</a><a href="#compare">落点对照</a><a href="#check">数值复核</a></nav>
+        <button id="export" class="export" title="保存九组共 63 次抛球的落点数据">
+          <svg
+            viewBox="0 0 20 20"
+            width="17"
+            height="17"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4" /></svg
+          >导出 CSV
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="intro">
+        <div>
+          <h1 id="title">对照不同阻力与风速下的落点散布</h1>
+          <p>固定出手偏差，比较 9 种环境下的 63 个落点。</p>
+        </div>
+        <div class="presets" id="presets" role="group" aria-label="工况预设"></div>
+      </section>
+      <div class="workspace" id="flight">
+        <section class="panel monitor">
+          <div class="monitorTitle">
+            <h2>飞行轨迹</h2>
+            <div class="legend">
+              <span><i></i>当前</span>
+              <label><input type="checkbox" id="reference" checked /><i></i>无阻力</label>
+            </div>
+          </div>
+          <div class="field">
+            <canvas id="plot" role="img" aria-label="横轴是水平位置，纵轴是球心高度，正风向右。"></canvas>
+          </div>
+          <div class="playback">
+            <button id="play" class="primary">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path id="playIcon" d="M3 2L14 8L3 14Z" /></svg
+              ><span id="playText">播放</span>
+            </button>
+            <input id="time" type="range" min="0" max="10000" step="1" value="0" aria-label="飞行进度" />
+            <div class="clock"><b id="elapsed">0.00</b> / <span id="duration"></span> s</div>
+            <button id="rewind" class="iconBtn" aria-label="回到起点" title="回到起点">
+              <svg
+                viewBox="0 0 20 20"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 4v5h5M4 9a6.6 6.6 0 1 1 1 5" />
+              </svg>
+            </button>
+          </div>
+          <div class="stats">
+            <div><span>落点位置</span><b id="range"></b> m</div>
+            <div><span>最高点</span><b id="peak"></b> m</div>
+            <div><span>滞空时间</span><b id="hang"></b> s</div>
+            <div><span>落地速率</span><b id="impact"></b> m/s</div>
+          </div>
+        </section>
+        <aside class="panel controls">
+          <div class="row">
+            <h2>实验参数</h2>
+            <button id="reset" class="link">重置基准</button>
+          </div>
+          <div id="sliders"></div>
+          <div class="hint">风速向右为正，向左为负。阻力取决于球相对空气的速度，k = 0 时风不影响飞行。</div>
+        </aside>
+      </div>
+      <section class="comparison panel" id="compare">
+        <div class="row sectionTitle">
+          <div>
+            <h2>落点散布对照</h2>
+            <p>每行 7 次出手，横向读距离，纵向错开以免重叠。选择一行查看明细。</p>
+          </div>
+          <div class="dotKey">
+            <span><i class="dot orange"></i>标准出手</span><span><i class="dot"></i>偏差出手</span
+            ><span><i class="meanKey"></i>均值</span>
+          </div>
+        </div>
+        <div class="compareGrid">
+          <div class="chart">
+            <div class="chartHeader line">
+              <span>阻力 k<br />m⁻¹</span><span>风速<br />m/s</span>
+              <div id="scale"></div>
+              <span>均值<br />m</span><span>标准差<br />m</span>
+            </div>
+            <div id="groups" role="group" aria-label="选择阻力与风速组合"></div>
+            <p id="note"></p>
+          </div>
+          <div class="detail" id="detail" aria-live="polite"></div>
+        </div>
+      </section>
+      <section class="panel verification" id="check">
+        <div class="row sectionTitle">
+          <div>
+            <h2>数值复核</h2>
+            <p>对标准出手分别做无阻力解析对照和当前工况的步长减半检查。</p>
+          </div>
+          <button class="link" id="trajectory">导出轨迹 CSV ↓</button>
+        </div>
+        <div id="tests"></div>
+        <details>
+          <summary>计算方法与适用范围</summary>
+          <p>
+            将球视作质点，水平向右、竖直向上为正。风只沿水平方向吹，速度为 w。相对空气速度 u = (vₓ − w,
+            vᵧ)，加速度 a = −k |u| u + (0, −g)，g = 9.81 m/s²。k 含质量、迎风面积和空气密度的影响，单位为
+            m⁻¹。
+          </p>
+          <p>
+            采用四阶 Runge–Kutta 积分，步长 0.01
+            s。分别在竖直速度变号、下降触地的步内二分定位顶点和首次落点。无阻力时解析飞行时间为 (vᵧ₀ + √(vᵧ₀²
+            + 2gh)) / g，水平落点为 vₓ₀ 乘以飞行时间。
+          </p>
+          <p>
+            控制区设定中心工况。对照区将 k 乘以 0.5、1、1.5，风速依次加 −4、0、4 m/s，各组叠加同样的 7
+            对速度和角度偏差，不截断到滑杆范围。标准差按这 7
+            次落点的总体标准差计算。数据为教学用合成样例，未考虑旋转、升力、阵风和反弹，负落点表示球落在起点左侧。图中横纵轴各自缩放，以刻度为准。
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer class="wrap">运动物理实验室　/　户外抛球训练课</footer>
+    <script>
+      'use strict'
+      const data = {
+  "title": "对照不同阻力与风速下的落点散布",
+  "scenario": "户外抛球训练课",
+  "gravity": 9.81,
+  "dt": 0.01,
+  "parameters": {
+    "speed": [
+      "出手速度",
+      "m/s",
+      12,
+      36,
+      0.5
+    ],
+    "angle": [
+      "出手仰角",
+      "°",
+      15,
+      75,
+      1
+    ],
+    "height": [
+      "出手高度",
+      "m",
+      0,
+      3,
+      0.1
+    ],
+    "wind": [
+      "水平风速",
+      "m/s",
+      -10,
+      10,
+      0.5
+    ],
+    "drag": [
+      "阻力系数 k",
+      "m⁻¹",
+      0,
+      0.024,
+      0.001
+    ]
+  },
+  "presets": [
+    {
+      "label": "基准",
+      "speed": 26,
+      "angle": 40,
+      "height": 1.8,
+      "wind": -3,
+      "drag": 0.012
+    },
+    {
+      "label": "强逆风",
+      "speed": 26,
+      "angle": 40,
+      "height": 1.8,
+      "wind": -9,
+      "drag": 0.012
+    },
+    {
+      "label": "顺风",
+      "speed": 26,
+      "angle": 40,
+      "height": 1.8,
+      "wind": 6,
+      "drag": 0.012
+    },
+    {
+      "label": "无阻力",
+      "speed": 26,
+      "angle": 40,
+      "height": 1.8,
+      "wind": -3,
+      "drag": 0
+    }
+  ],
+  "windOffsets": [
+    -4,
+    0,
+    4
+  ],
+  "dragFactors": [
+    0.5,
+    1,
+    1.5
+  ],
+  "throws": [
+    {
+      "id": "T01",
+      "dv": 0,
+      "da": 0
+    },
+    {
+      "id": "T02",
+      "dv": -0.8,
+      "da": -1
+    },
+    {
+      "id": "T03",
+      "dv": 0.8,
+      "da": 1
+    },
+    {
+      "id": "T04",
+      "dv": -0.5,
+      "da": 2
+    },
+    {
+      "id": "T05",
+      "dv": 0.5,
+      "da": -2
+    },
+    {
+      "id": "T06",
+      "dv": -0.3,
+      "da": -2.5
+    },
+    {
+      "id": "T07",
+      "dv": 0.3,
+      "da": 2.5
+    }
+  ],
+  "limits": {
+    "vacuumErrorM": 0.000001,
+    "halfStepM": 0.0001
+  }
+};
+      // Self-contained physics and paired-sample statistics. SI units throughout.
+function flightModel(data) {
+  const g = data.gravity
+  function initial(p) {
+    const rad = (p.angle * Math.PI) / 180
+    return [0, p.height, p.speed * Math.cos(rad), p.speed * Math.sin(rad)]
+  }
+  function free(p) {
+    const [, h, vx, vy] = initial(p)
+    const t = (vy + Math.sqrt(vy * vy + 2 * g * h)) / g
+    return { t, x: vx * t, y: h + (vy * vy) / (2 * g) }
+  }
+  function solve(p, dt = data.dt, save = true) {
+    const { wind, drag } = p
+    function acceleration(vx, vy) {
+      const u = vx - wind
+      const q = drag * Math.hypot(u, vy)
+      return [-q * u, -g - q * vy]
+    }
+    // The acceleration is independent of coordinates. Integrate the velocity
+    // stages first, then reuse them as the four derivatives of position.
+    function step([x, y, vx, vy], h) {
+      const [ax, ay] = acceleration(vx, vy)
+      const v2x = vx + (ax * h) / 2,
+        v2y = vy + (ay * h) / 2
+      const [bx, by] = acceleration(v2x, v2y)
+      const v3x = vx + (bx * h) / 2,
+        v3y = vy + (by * h) / 2
+      const [cx, cy] = acceleration(v3x, v3y)
+      const v4x = vx + cx * h,
+        v4y = vy + cy * h
+      const [dx, dy] = acceleration(v4x, v4y)
+      return [
+        x + (h * (vx + 2 * v2x + 2 * v3x + v4x)) / 6,
+        y + (h * (vy + 2 * v2y + 2 * v3y + v4y)) / 6,
+        vx + (h * (ax + 2 * bx + 2 * cx + dx)) / 6,
+        vy + (h * (ay + 2 * by + 2 * cy + dy)) / 6,
+      ]
+    }
+    let s = initial(p),
+      peak
+    const rows = [[0, ...s]]
+    for (let i = 0; i < Math.ceil(20 / dt); i++) {
+      const next = step(s, dt)
+      function root(component) {
+        let lo = 0,
+          hi = dt
+        for (let j = 0; j < 40; j++) {
+          const mid = (lo + hi) / 2
+          if (step(s, mid)[component] > 0) lo = mid
+          else hi = mid
+        }
+        const r = step(s, hi)
+        r[component] = 0
+        return [i * dt + hi, ...r]
+      }
+      if (s[3] > 0 && next[3] <= 0 && save) peak = root(3)
+      if (next[1] <= 0) {
+        const last = root(1)
+        if (save) rows.push(last)
+        return { x: last[1], t: last[0], speed: Math.hypot(last[3], last[4]), peak, rows }
+      }
+      s = next
+      if (save) rows.push([(i + 1) * dt, ...s])
+    }
+    throw Error('未检测到首次落地，检查输入范围。')
+  }
+  function study(p) {
+    return data.dragFactors.flatMap((factor, r) =>
+      data.windOffsets.map((offset, c) => {
+        const drag = +(p.drag * factor).toFixed(6),
+          wind = p.wind + offset
+        const shots = data.throws.map(({ id, dv, da }) => {
+          const speed = p.speed + dv,
+            angle = p.angle + da
+          const { x, t } = solve({ speed, angle, height: p.height, drag, wind }, data.dt, false)
+          return { id, speed, angle, x, t }
+        })
+        const xs = shots.map((q) => q.x)
+        const mean = xs.reduce((a, b) => a + b, 0) / xs.length
+        const sd = Math.sqrt(xs.reduce((s, x) => s + (x - mean) ** 2, 0) / xs.length)
+        return { r, c, drag, wind, shots, mean, sd, min: Math.min(...xs), max: Math.max(...xs) }
+      }),
+    )
+  }
+  function audit(p) {
+    const active = solve(p)
+    const vac = solve({ ...p, drag: 0 })
+    const exact = free(p)
+    const fine = solve(p, data.dt / 2, false)
+    return {
+      active,
+      vac,
+      exact,
+      fine,
+      analyticError: Math.abs(vac.x - exact.x),
+      stepError: Math.abs(active.x - fine.x),
+    }
+  }
+  return { solve, free, study, audit }
+}
+      // Draw a cached training field in CSS pixels. Repaint the moving ball separately.
+function fieldRenderer(canvas) {
+  const layer = document.createElement('canvas')
+  const ink = '#173f4c',
+    green = '#006a5d',
+    orange = '#e95e2a'
+  let X, Y, W, H, ratio, ground, series
+  function build(audit, p, showFree) {
+    const { active, vac } = audit
+    series = active.rows
+    W = canvas.clientWidth
+    H = canvas.clientHeight
+    if (!W || !H) return
+    ratio = Math.min(3, window.devicePixelRatio || 1)
+    canvas.width = layer.width = Math.round(W * ratio)
+    canvas.height = layer.height = Math.round(H * ratio)
+    const ctx = layer.getContext('2d')
+    ctx.scale(ratio, ratio)
+    const small = W < 520
+    const pad = small ? 32 : 47,
+      right = small ? 22 : 38
+    ground = H - (small ? 36 : 46)
+    const xs = series.map((r) => r[1])
+    const xMin = Math.min(0, ...xs)
+    const xMax = Math.max(...xs, showFree ? vac.x : 0, 1)
+    const maxY = Math.max(active.peak[2], showFree ? vac.peak[2] : 0)
+    X = (x) => pad + ((x - xMin) / (xMax - xMin)) * (W - pad - right)
+    Y = (y) => ground - (y / maxY) * (ground - 51)
+    function poly(points, color, width = 0, dash = []) {
+      ctx.beginPath()
+      for (const [x, y] of points) ctx.lineTo(x, y)
+      if (width) {
+        ctx.lineWidth = width
+        ctx.setLineDash(dash)
+        ctx.strokeStyle = color
+        ctx.stroke()
+        ctx.setLineDash([])
+      } else {
+        ctx.fillStyle = color
+        ctx.fill()
+      }
+    }
+    function box(x, y, w, h, color, r = 0) {
+      ctx.fillStyle = color
+      ctx.beginPath()
+      ctx.roundRect(x, y, w, h, r)
+      ctx.fill()
+    }
+    function oval(x, y, rx, ry, color) {
+      ctx.fillStyle = color
+      ctx.beginPath()
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    function label(s, x, y, size = 12, fill = ink, align = 'center', weight = 500) {
+      ctx.font = weight + ' ' + size + 'px "Segoe UI", "Microsoft YaHei", sans-serif'
+      ctx.textBaseline = 'middle'
+      ctx.textAlign = align
+      ctx.fillStyle = fill
+      ctx.fillText(s, x, y)
+    }
+    // Distant landscape, terraces, trees, and a terracotta running track.
+    const sky = ctx.createLinearGradient(0, 0, 0, ground)
+    sky.addColorStop(0, '#d2ecf6')
+    sky.addColorStop(0.78, '#f2faf8')
+    sky.addColorStop(1, '#fff8de')
+    box(0, 0, W, H, sky)
+    function cloud(x, y, s) {
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.scale(s, s)
+      oval(0, 0, 53, 6, '#ffffffb0')
+      oval(-19, -5, 18, 10, '#ffffffb0')
+      oval(6, -10, 20, 16, '#ffffffcf')
+      oval(26, -5, 16, 9, '#ffffffcf')
+      ctx.restore()
+    }
+    cloud(W * 0.14, ground * 0.46, small ? 0.5 : 0.9)
+    cloud(W * 0.71, ground * 0.34, small ? 0.5 : 1.15)
+    cloud(W * 0.96, ground * 0.58, 0.7)
+    const horizon = ground - 37
+    for (const i of [0, 1]) {
+      const pts = [[0, ground]]
+      for (let x = 0; x < W + 12; x += 10) {
+        const wave =
+          0.48 * Math.sin(x * 0.013 + i * 3) + 0.29 * Math.sin(x * 0.035) + 0.19 * Math.cos(x * 0.057 + i)
+        pts.push([x, horizon - 18 + i * 12 + (small ? 14 : 24) * wave])
+      }
+      poly([...pts, [W, ground]], i ? '#a7d3c4' : '#c6e2d8')
+    }
+    for (let j = 0; j < W / 12 + 1; j++) {
+      const x = j * 12
+      const h = 7 + ((j * 17) % 14)
+      oval(x, horizon - h / 2, 9, h * 0.75, j % 3 ? '#78af99' : '#6ea590')
+    }
+    function light(x) {
+      box(x - 1, horizon - 53, 2, 55, '#7b999b')
+      box(x - 11, horizon - 58, 22, 10, '#91acaf', 2)
+      for (let i = -2; i <= 2; i++)
+        for (let j = 0; j < 2; j++) box(x + 4 * i - 1, horizon - 56 + j * 4, 2.5, 2.5, '#fafbee')
+    }
+    light(W * 0.08)
+    light(W * 0.94)
+    const stand = W * 0.6
+    const z = W * 0.26
+    poly(
+      [
+        [stand, horizon + 1],
+        [stand + 12, horizon - 20],
+        [stand + z - 12, horizon - 20],
+        [stand + z, horizon + 1],
+      ],
+      '#769496',
+    )
+    for (let j = 0; j < 4; j++)
+      box(stand + 12 - j * 2, horizon - 18 + j * 5, z - 24 + j * 4, 3, j === 1 ? '#efbc81' : '#e6f0ed')
+    for (let j = 0; j <= 4; j++) box(stand + 12 + ((z - 25) * j) / 4, horizon - 28, 2, 28, '#819b9e')
+    box(stand + 2, horizon - 29, z - 4, 4, '#638689', 1)
+    for (let i = 0; i < 15; i++) {
+      const x = (0.17 + (0.9 * ((i * 7) % 17)) / 17) * W
+      if (x > stand - 8 && x < stand + z + 6) continue
+      const h = 16 + ((i * 23) % 18)
+      box(x - 1, horizon - h, 2, h + 2, '#648374')
+      oval(x, horizon - 0.82 * h, 6 + (i % 3), h * 0.58, i % 2 ? '#4c937e' : '#569e81')
+      oval(x - 2, horizon - h, 4 + (i % 3), h * 0.35, '#7eb48c')
+    }
+    box(0, horizon, W, ground - horizon + 9, '#a7d499')
+    for (let i = 0; i < 14; i += 2) {
+      const a = (W * i) / 14,
+        b = (W * (i + 1)) / 14
+      poly(
+        [
+          [a, horizon],
+          [b, horizon],
+          [b * 1.2 - W * 0.1, ground + 9],
+          [a * 1.2 - W * 0.1, ground + 9],
+        ],
+        '#93c88b',
+      )
+    }
+    box(0, horizon + 7, W, 7, '#d89f79')
+    box(0, horizon + 10, W, 1, '#fff5e2')
+    box(0, ground - 1, W, 4, '#527b57')
+    box(0, ground + 2, W, H - ground, '#f7faf7')
+    box(0, ground + 2, W, 3, '#bdd4b4')
+    function nice(span) {
+      const unit = 10 ** Math.floor(Math.log10(span))
+      return unit * ([1, 2, 2.5, 5, 10].find((n) => n >= span / unit) || 10)
+    }
+    const tick = nice((xMax - xMin) / Math.max(3, Math.floor((W - pad - right) / 69)))
+    const dy = nice(maxY / 4)
+    const tickLabel = (n) => String(+n.toFixed(3))
+    for (let i = Math.ceil(xMin / tick); i <= Math.floor(xMax / tick); i++) {
+      const x = X(i * tick)
+      poly(
+        [
+          [x, 32],
+          [x, ground],
+        ],
+        '#3e756632',
+        1,
+        [3, 5],
+      )
+      poly(
+        [
+          [x, ground],
+          [x, ground + 7],
+        ],
+        '#476b62',
+        1.2,
+      )
+      label(tickLabel(i * tick), x, ground + 17, small ? 10 : 12)
+    }
+    for (let j = 1; j * dy <= maxY; j++) {
+      const y = Y(j * dy)
+      poly(
+        [
+          [pad, y],
+          [W - 12, y],
+        ],
+        '#49778638',
+        1,
+        [3, 5],
+      )
+      label(tickLabel(j * dy), pad - 8, y, small ? 10 : 12, ink, 'right')
+    }
+    label('高度 (m)', small ? 9 : 15, 17, small ? 10 : 12, ink, 'left')
+    label('水平位置 (m)', W - 12, H - (small ? 7 : 11), small ? 10 : 11, ink, 'right')
+    if (xMin < 0)
+      poly(
+        [
+          [X(0), 34],
+          [X(0), ground],
+        ],
+        '#4565709c',
+        1.1,
+      )
+    function path(rows, color, width, dash) {
+      poly(
+        rows.map((v) => [X(v[1]), Y(v[2])]),
+        color,
+        width,
+        dash,
+      )
+    }
+    const same = p.drag === 0
+    if (showFree && !same) path(vac.rows, '#536e87', 2, [7, 6])
+    path(series, '#ffffffbb', 6, [])
+    path(series, green, 3.3, [])
+    if (showFree && same) path(vac.rows, '#c3ebef', 1.5, [6, 5])
+    const ax = X(active.peak[1]),
+      ay = Y(active.peak[2])
+    const land = X(active.x)
+    poly(
+      [
+        [ax, ay],
+        [ax, ground],
+      ],
+      '#006d5e99',
+      1.3,
+      [4, 4],
+    )
+    oval(ax, ay, 5.4, 5.4, 'white')
+    oval(ax, ay, 3.6, 3.6, green)
+    function badge(s, x, y, bg, color) {
+      const size = small ? 11 : 12
+      ctx.font = '600 ' + size + 'px "Segoe UI", "Microsoft YaHei", sans-serif'
+      const width = ctx.measureText(s).width + 16
+      const lx = Math.max(5, Math.min(W - width - 5, x - width / 2))
+      box(lx, y - 11, width, 22, bg, 6)
+      label(s, lx + width / 2, y + 0.2, size, color, 'center', 600)
+    }
+    const wx = W - (small ? 108 : 128)
+    // Prefer a label clear of the curve, even when the reference crosses the apex.
+    const avoidsPath = (cy, rows) =>
+      !rows.some((q) => Math.abs(X(q[1]) - ax) < 45 && Math.abs(Y(q[2]) - cy) < 14)
+    const positions = [ay - 21, ay + 24, ay - 44, ay + 42, ay + 61, ay + 80]
+    const clear = (cy) =>
+      cy > 13 && cy < ground - 37 && !(cy < 50 && (ax > wx - 44 || ax < 105)) && avoidsPath(cy, series)
+    const labelY =
+      positions.find((cy) => clear(cy) && (!showFree || same || avoidsPath(cy, vac.rows))) ??
+      positions.find(clear) ??
+      ay - 21
+    badge('顶点 ' + active.peak[2].toFixed(2) + ' m', ax, labelY, '#fffffff2', green)
+    if (showFree && !same) {
+      const end = X(vac.x)
+      oval(end, ground, 4, 4, '#536e87')
+      if (Math.abs(land - end) > (small ? 95 : 119))
+        badge(vac.x.toFixed(2) + ' m', end, ground - 21, '#f4f8fcf2', '#39506b')
+    }
+    oval(land, ground, 7, 7, 'white')
+    oval(land, ground, 4.8, 4.8, orange)
+    badge(active.x.toFixed(2) + ' m', land, ground - 22, green, 'white')
+    box(wx, 9, W - wx - 10, 28, '#ffffffdf', 8)
+    const dir = Math.sign(p.wind)
+    const ox = wx + 19
+    if (dir) {
+      const len = small ? 9 : 11
+      poly(
+        [
+          [ox - dir * len, 23],
+          [ox + dir * len, 23],
+          [ox + dir * (len - 4), 19],
+        ],
+        ink,
+        1.7,
+      )
+      poly(
+        [
+          [ox + dir * (len - 4), 27],
+          [ox + dir * len, 23],
+        ],
+        ink,
+        1.7,
+      )
+    } else oval(ox, 23, 3, 3, ink)
+    label(
+      dir ? Math.abs(p.wind).toFixed(1) + ' m/s' : '静风',
+      wx + (small ? 65 : 75),
+      23,
+      small ? 12 : 13,
+      ink,
+      'center',
+      600,
+    )
+    canvas.setAttribute(
+      'aria-label',
+      '实线落点 ' +
+        active.x.toFixed(2) +
+        ' 米，最高点 ' +
+        active.peak[2].toFixed(2) +
+        ' 米。' +
+        (showFree ? '无阻力落点 ' + vac.x.toFixed(2) + ' 米。' : ''),
+    )
+  }
+  function draw(t) {
+    if (!series) return
+    const ctx = canvas.getContext('2d')
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.drawImage(layer, 0, 0)
+    ctx.scale(ratio, ratio)
+    const n = Math.min(series.length - 2, Math.floor(t / data.dt))
+    const a = series[n],
+      b = series[n + 1]
+    const u = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0])))
+    const x = X(a[1] + u * (b[1] - a[1])),
+      y = Y(a[2] + u * (b[2] - a[2]))
+    ctx.save()
+    ctx.translate(x, y)
+    const r = W < 520 ? 7 : 9
+    const fill = ctx.createRadialGradient(-r * 0.32, -r * 0.5, 1, 0, 0, r)
+    fill.addColorStop(0, '#ffbf63')
+    fill.addColorStop(1, '#e4511c')
+    ctx.beginPath()
+    ctx.arc(0, 0, r, 0, 2 * Math.PI)
+    ctx.fillStyle = fill
+    ctx.fill()
+    ctx.lineWidth = 2
+    ctx.strokeStyle = 'white'
+    ctx.stroke()
+    ctx.clip()
+    ctx.rotate(t * 4)
+    ctx.lineWidth = 1.2
+    ctx.strokeStyle = '#873d1f'
+    for (const side of [-1, 1]) {
+      ctx.beginPath()
+      ctx.arc(side * r * 1.27, 0, r, 0, Math.PI * 2)
+      ctx.stroke()
+    }
+    ctx.restore()
+  }
+  return { build, draw }
+}
+      const el = (id) => document.getElementById(id)
+const model = flightModel(data)
+const field = fieldRenderer(el('plot'))
+const keys = Object.keys(data.parameters)
+let p,
+  audit,
+  groups,
+  selected = 4,
+  frame = 0,
+  zero = 0,
+  elapsed = 0
+const sign = (x) => (x > 0 ? '+' : '') + x
+const f = (x) => x.toFixed(2)
+const kText = (k) => k.toFixed(4).replace(/0$/, '')
+function fillTrack(input) {
+  input.style.setProperty('--amt', ((input.value - input.min) / (input.max - input.min)) * 100 + '%')
+}
+function syncPlot() {
+  field.build(audit, p, el('reference').checked)
+  field.draw(elapsed)
+}
+function position(t) {
+  elapsed = Math.min(Math.max(0, t), audit.active.t)
+  el('elapsed').textContent = f(elapsed)
+  let slider = el('time')
+  slider.value = Math.round((10000 * elapsed) / audit.active.t)
+  slider.setAttribute('aria-valuetext', f(elapsed) + ' 秒')
+  fillTrack(slider)
+  field.draw(elapsed)
+}
+function labelPlay() {
+  el('playText').textContent = frame ? '暂停' : elapsed >= audit.active.t ? '重播' : elapsed ? '继续' : '播放'
+  el('playIcon').setAttribute('d', frame ? 'M3 2H7V14H3ZM9 2H13V14H9Z' : 'M3 2L14 8L3 14Z')
+}
+function stop() {
+  if (frame) cancelAnimationFrame(frame)
+  frame = 0
+  labelPlay()
+}
+function tick(now) {
+  position(Math.max(elapsed, (now - zero) / 1000))
+  if (elapsed >= audit.active.t) stop()
+  else frame = requestAnimationFrame(tick)
+}
+el('play').onclick = () => {
+  if (frame) return stop()
+  if (elapsed >= audit.active.t) position(0)
+  zero = performance.now() - elapsed * 1000
+  frame = requestAnimationFrame(tick)
+  labelPlay()
+}
+el('rewind').onclick = () => {
+  position(0)
+  stop()
+}
+el('time').oninput = (e) => {
+  position(audit.active.t * (e.target.value / 10000))
+  stop()
+}
+el('reference').onchange = syncPlot
+function details(i) {
+  selected = i
+  Array.from(el('groups').children).forEach((b, n) => b.setAttribute('aria-pressed', i === n))
+  const g = groups[i]
+  el('detail').innerHTML =
+    '<h3>第 ' +
+    (i + 1) +
+    ' 组 · 出手明细</h3><p>k = ' +
+    kText(g.drag) +
+    ' m⁻¹　风速 ' +
+    sign(g.wind) +
+    ' m/s</p>' +
+    '<table><thead><tr><th>编号</th><th>速度 m/s</th><th>仰角 °</th><th>落点 m</th></tr></thead><tbody>' +
+    g.shots
+      .map(
+        (s) =>
+          '<tr><td>' +
+          s.id +
+          '</td><td>' +
+          s.speed.toFixed(1) +
+          '</td><td>' +
+          s.angle.toFixed(1) +
+          '</td><td>' +
+          f(s.x) +
+          '</td></tr>',
+      )
+      .join('') +
+    '</tbody></table><p class="extent">落点范围　' +
+    f(g.min) +
+    ' 至 ' +
+    f(g.max) +
+    ' m</p><p>均值 ' +
+    f(g.mean) +
+    ' m　标准差 ' +
+    f(g.sd) +
+    ' m</p>'
+}
+function chart() {
+  const min = Math.min(...groups.map((g) => g.min)),
+    max = Math.max(...groups.map((g) => g.max))
+  const divs = el('scale').clientWidth < 230 ? 2 : 4
+  const rough = (max - min) / divs
+  const unit = 10 ** Math.floor(Math.log10(rough))
+  const step = (Math.ceil((rough / unit) * 2) * unit) / 2
+  const a = Math.floor(min / step) * step,
+    b = Math.ceil(max / step) * step
+  const loc = (x) => (100 * (x - a)) / (b - a) + '%'
+  let grid = '',
+    scale = ''
+  for (let j = 0; j <= Math.round((b - a) / step); j++) {
+    const x = a + j * step
+    grid += '<i style="left:' + loc(x) + '"></i>'
+    scale += '<span style="left:' + loc(x) + '">' + Number(x.toFixed(3)) + '</span>'
+  }
+  el('scale').innerHTML = scale
+  el('groups').replaceChildren()
+  for (const [i, g] of groups.entries()) {
+    const button = document.createElement('button')
+    button.className = 'line'
+    button.setAttribute(
+      'aria-label',
+      '第' +
+        (i + 1) +
+        '组，阻力 ' +
+        kText(g.drag) +
+        ' 每米，风速 ' +
+        g.wind +
+        ' 米每秒，均值 ' +
+        f(g.mean) +
+        ' 米，标准差 ' +
+        f(g.sd) +
+        ' 米',
+    )
+    // Offset the dots vertically by throw ID. Only horizontal distance encodes data.
+    let dots = ''
+    for (const [j, s] of g.shots.entries()) {
+      const y = [50, 8, 92, 64, 36, 78, 22][j]
+      dots +=
+        '<span class="dot ' +
+        (j === 0 ? 'orange' : '') +
+        '" style="left:' +
+        loc(s.x) +
+        ';top:' +
+        y +
+        '%" title="' +
+        s.id +
+        ' · ' +
+        s.x.toFixed(4) +
+        ' m"></span>'
+    }
+    button.innerHTML =
+      '<span>' +
+      kText(g.drag) +
+      '</span><span>' +
+      sign(g.wind) +
+      '</span><div class="strip" aria-hidden="true">' +
+      grid +
+      '<span class="spread" style="position:absolute;left:' +
+      loc(g.min) +
+      ';right:' +
+      (100 - parseFloat(loc(g.max))) +
+      '%"></span>' +
+      '<span class="meanKey" style="left:' +
+      loc(g.mean) +
+      '"></span>' +
+      dots +
+      '</div><span>' +
+      f(g.mean) +
+      '</span><span>' +
+      f(g.sd) +
+      '</span>'
+    button.onclick = () => details(i)
+    el('groups').append(button)
+  }
+  details(selected)
+  const meanDiff = groups[5].mean - groups[3].mean
+  el('note').textContent =
+    p.drag === 0
+      ? '当前 k = 0，九组落点相同。组内散布只来自出手速度和角度的差异。'
+      : '保持 k = ' +
+        kText(p.drag) +
+        ' m⁻¹，风速从 ' +
+        sign(groups[3].wind) +
+        ' 变到 ' +
+        sign(groups[5].wind) +
+        ' m/s，平均落点' +
+        (meanDiff >= 0 ? '向右' : '向左') +
+        '移动 ' +
+        f(Math.abs(meanDiff)) +
+        ' m。'
+}
+function checks() {
+  const { active, vac, exact, fine, analyticError, stepError } = audit
+  const mark = (title, values, error, limit) => {
+    const pass = error <= limit
+    return (
+      '<div class="test"><div class="row"><strong>' +
+      title +
+      '</strong><span class="' +
+      (pass ? '' : 'fail') +
+      '">' +
+      (pass ? '通过' : '超出阈值') +
+      '</span></div><p>' +
+      values +
+      '<br>绝对差 ' +
+      error.toExponential(3) +
+      ' m　限值 ' +
+      limit.toExponential(0) +
+      ' m</p></div>'
+    )
+  }
+  const x = (o) => o.x.toFixed(9) + ' m'
+  el('tests').innerHTML =
+    mark(
+      '无阻力 · 解析射程',
+      '解析值 ' + x(exact) + '<br>RK4 值 ' + x(vac),
+      analyticError,
+      data.limits.vacuumErrorM,
+    ) +
+    mark(
+      '当前工况 · 步长减半',
+      '0.010 s　' + x(active) + '<br>0.005 s　' + x(fine),
+      stepError,
+      data.limits.halfStepM,
+    )
+}
+function update() {
+  p = Object.fromEntries(keys.map((key) => [key, +el(key).value]))
+  for (const key of keys) {
+    const value = p[key],
+      unit = data.parameters[key][1]
+    let valueText =
+      key === 'drag'
+        ? kText(value)
+        : key === 'wind'
+          ? sign(value)
+          : key === 'angle'
+            ? value
+            : value.toFixed(1)
+    el(key + 'Value').innerHTML = valueText + '<small>' + unit + '</small>'
+    el(key).setAttribute('aria-valuetext', valueText + ' ' + unit)
+    fillTrack(el(key))
+  }
+  Array.from(el('presets').children).forEach((b, i) =>
+    b.setAttribute(
+      'aria-pressed',
+      keys.every((k) => p[k] === data.presets[i][k]),
+    ),
+  )
+  audit = model.audit(p)
+  groups = model.study(p)
+  const { active } = audit
+  el('range').textContent = f(active.x)
+  el('peak').textContent = f(active.peak[2])
+  el('duration').textContent = el('hang').textContent = f(active.t)
+  el('impact').textContent = f(active.speed)
+  elapsed = 0
+  stop()
+  syncPlot()
+  position(0)
+  chart()
+  checks()
+}
+function preset(i) {
+  selected = 4
+  el('reference').checked = true
+  for (const key of keys) el(key).value = data.presets[i][key]
+  update()
+}
+for (const [i, config] of data.presets.entries()) {
+  const button = document.createElement('button')
+  button.textContent = config.label
+  button.onclick = () => preset(i)
+  el('presets').append(button)
+}
+for (const key of keys) {
+  const [name, , min, max, step] = data.parameters[key]
+  const control = document.createElement('div')
+  control.className = 'slider'
+  control.innerHTML =
+    '<div class="row"><label for="' +
+    key +
+    '">' +
+    name +
+    '</label><output id="' +
+    key +
+    'Value" for="' +
+    key +
+    '"></output></div>' +
+    '<input type="range" id="' +
+    key +
+    '" min="' +
+    min +
+    '" max="' +
+    max +
+    '" step="' +
+    step +
+    '">'
+  el('sliders').append(control)
+  el(key).oninput = update
+}
+el('reset').onclick = () => preset(0)
+function saveCSV(name, rows) {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(
+    new Blob(['\uFEFF' + rows.map((row) => row.join(',')).join('\r\n') + '\r\n'], {
+      type: 'text/csv;charset=utf-8',
+    }),
+  )
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+}
+el('export').onclick = () =>
+  saveCSV('landings.csv', [
+    [
+      'group',
+      'throw',
+      'speed_m_s',
+      'angle_deg',
+      'height_m',
+      'wind_m_s',
+      'k_per_m',
+      'x_m',
+      'time_s',
+      'mean_m',
+      'sd_m',
+      'dt_s',
+      'g_m_s2',
+    ],
+    ...groups.flatMap((g, i) =>
+      g.shots.map((s) => [
+        i + 1,
+        s.id,
+        s.speed.toFixed(1),
+        s.angle.toFixed(1),
+        p.height,
+        g.wind,
+        g.drag,
+        s.x,
+        s.t,
+        g.mean,
+        g.sd,
+        data.dt,
+        data.gravity,
+      ]),
+    ),
+  ])
+el('trajectory').onclick = () =>
+  saveCSV('trajectory.csv', [
+    ['time_s', 'x_m', 'y_m', 'vx_m_s', 'vy_m_s', 'wind_m_s', 'k_per_m', 'g_m_s2'],
+    ...audit.active.rows.map((r) => [...r, p.wind, p.drag, data.gravity]),
+  ])
+preset(0)
+new ResizeObserver(syncPlot).observe(el('plot'))
+let narrow = el('scale').clientWidth < 230
+new ResizeObserver(() => {
+  if (narrow !== el('scale').clientWidth < 230) {
+    narrow = !narrow
+    chart()
+  }
+}).observe(el('scale'))
+    </script>
+  </body>
+</html>
